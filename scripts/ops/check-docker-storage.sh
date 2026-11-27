@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Alert when the VPS is building images again or the build cache regrows.
-# Cron: 20 6 * * * /opt/server-ops/scripts/check-docker-storage.sh >> /opt/server-ops/logs/checks.log 2>&1
+# Usage: check-docker-storage.sh [kuma-push-url]
+# Cron: 20 6 * * * . /opt/server-ops/env/push.env && /opt/server-ops/scripts/check-docker-storage.sh "$KUMA_PUSH_DOCKER_STORAGE_URL" >> /opt/server-ops/logs/checks.log 2>&1
 set -uo pipefail
 
 # ponytail: fixed threshold; override only if 10 GB proves wrong.
 cache_threshold_gb=${CACHE_THRESHOLD_GB:-10}
-kuma_file=/opt/server-ops/secrets/kuma-push.url
+push_url=${1:-}
 problems=()
 
 cache_raw=$(docker system df --format '{{.Type}}|{{.Size}}' 2>/dev/null | awk -F'|' '$1=="Build Cache"{print $2}')
@@ -35,13 +36,16 @@ if ((${#problems[@]})); then
   echo "ALERT: $msg" >&2
 fi
 
-if [[ -r "$kuma_file" ]]; then
-  url=$(head -n 1 "$kuma_file")
-  status=up
-  ((${#problems[@]})) && status=down
+status=up
+((${#problems[@]})) && status=down
+
+if [[ -n "$push_url" ]]; then
   curl -fsS --max-time 10 --get \
     --data-urlencode "status=$status" \
-    --data-urlencode "msg=$msg" "$url" >/dev/null 2>&1 || true
+    --data-urlencode "msg=$msg" "$push_url" >/dev/null \
+    || echo "Kuma push failed (curl exit $?)" >&2
+else
+  echo "no push URL (arg 1); skipping Kuma push" >&2
 fi
 
 echo "$(date -u +%FT%TZ) cache=${cache_gb}GB problems=${#problems[@]}"
