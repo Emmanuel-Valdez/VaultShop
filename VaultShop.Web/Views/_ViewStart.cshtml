@@ -6,12 +6,21 @@
     Layout = "_Layout";
     var branding = BrandingOptionsAccessor.Value;
     var isSpanish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+    var isUkiyo = branding.PublicName.Contains("Ukiyo", StringComparison.OrdinalIgnoreCase);
     ViewData["Description"] = ViewData["Description"] ?? (isSpanish
-        ? $"{branding.PublicName} - Productos únicos inspirados en anime, cómics y fantasía. Mochilas, bolsos y accesorios hechos con cuidado en Argentina."
-        : $"{branding.PublicName} - Unique anime, comic, and fantasy-inspired products. Backpacks, bags, and accessories carefully made in Argentina.");
+        ? isUkiyo
+            ? $"{branding.PublicName} - Marroquinería artesanal y diseños exclusivos. Estampados y piezas personalizadas hechas con amor en Mendoza, con envíos a todo el país."
+            : $"{branding.PublicName} - Productos únicos inspirados en anime, cómics y fantasía. Mochilas, bolsos y accesorios hechos con cuidado en Argentina."
+        : isUkiyo
+            ? $"{branding.PublicName} - Handcrafted leather goods and exclusive designs. Custom prints made with love in Mendoza, shipping across Argentina."
+            : $"{branding.PublicName} - Unique anime, comic, and fantasy-inspired products. Backpacks, bags, and accessories carefully made in Argentina.");
     ViewData["Keywords"] = ViewData["Keywords"] ?? (isSpanish
-        ? $"{branding.PublicName}, mochilas, bolsos, accesorios, anime, cómics, fantasía, Argentina"
-        : $"{branding.PublicName}, backpacks, bags, accessories, anime, comics, fantasy, Argentina");
+        ? isUkiyo
+            ? $"{branding.PublicName}, marroquinería artesanal, diseños exclusivos, estampados, personalizados, Mendoza, Argentina"
+            : $"{branding.PublicName}, mochilas, bolsos, accesorios, anime, cómics, fantasía, Argentina"
+        : isUkiyo
+            ? $"{branding.PublicName}, handcrafted leather goods, exclusive designs, prints, custom, Mendoza, Argentina"
+            : $"{branding.PublicName}, backpacks, bags, accessories, anime, comics, fantasy, Argentina");
     ViewData["Robots"] = ViewData["Robots"] ?? "index, follow";
     ViewData["OgImage"] = ViewData["OgImage"] ?? $"{SD.SiteUrl}{branding.SocialPreviewImagePath}";
 }
