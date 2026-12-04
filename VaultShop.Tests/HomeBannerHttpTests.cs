@@ -44,8 +44,8 @@ public class HomeBannerHttpTests
 	}
 
 	[Theory]
-	[InlineData("es-AR", "textil")]
-	[InlineData("en-US", "textile")]
+	[InlineData("es-AR", "Marroquiner")]
+	[InlineData("en-US", "Handcrafted")]
 	public async Task Index_WithBanners_HasSinglePageHeading_AfterCarousel(string culture, string purposeText)
 	{
 		using var factory = new CustomWebApplicationFactory();
